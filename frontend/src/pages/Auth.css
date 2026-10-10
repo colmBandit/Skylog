@@ -168,3 +168,58 @@
     padding: 20px 16px;
   }
 }
+
+/* ---------- Result states (email sent, verified, ...) ---------- */
+
+.auth-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.auth-result > svg {
+  font-size: 28px;
+  color: var(--accent);
+}
+
+.auth-result.status-success > svg {
+  color: var(--success);
+}
+
+.auth-result.status-error > svg {
+  color: var(--danger);
+}
+
+.auth-result p {
+  font-size: 15px;
+}
+
+.auth-result .muted {
+  font-size: 13px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.field-label-row a {
+  font-size: 13px;
+  font-weight: 500;
+}

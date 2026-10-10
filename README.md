@@ -10,8 +10,10 @@ A digital flight logbook for pilots: log flights, see stats and local weather, a
 - **Flight log.** Search by airport, aircraft, registration, crew name or notes, filter by status (completed/upcoming) and time period, with pagination.
 - **Log again.** Copy an existing flight into a new entry for routes you fly often.
 - **Currency.** Passenger and night recency worked out from your logged landings (3 in the last 90 days, overall and per aircraft type) with a "current until" date, plus expiry tracking for your licences, medicals and ratings. The dashboard warns when a document has expired or expires within 30 days, or when passenger currency lapses or runs out within 14 days. The rules follow the common ICAO baseline; check your own authority's requirements.
+- **Analytics.** Pick a period (last 12 months, this year, last year, all time) to see flight time, flight count, average and longest flight with change vs the previous period; flight time by month compared with the previous period (or by year for all time); time by aircraft type and by role; and your routes on a map with a top-routes table.
 - **Exports.** A formatted PDF logbook (summary, totals, upcoming flights, signature line, page numbers) and a CSV for spreadsheets. Both export whatever the current filters show.
-- **Profile.** Profile photo, password change, account deletion.
+- **Account.** Email confirmation at sign-up (with resend); "Forgot password?" emails a one-time reset link valid for 30 minutes. Changing or resetting your password signs out your other devices. Profile photo and account deletion.
+- **Contact form.** Messages from the home page are emailed to the support address, with rate limiting and a spam trap.
 - **Weather.** Current conditions at your location (requires a WeatherAPI.com key on the backend).
 
 ## Tech stack
@@ -24,7 +26,7 @@ A digital flight logbook for pilots: log flights, see stats and local weather, a
 | Database | MongoDB (MongoDB Atlas in production)                                                             |
 | Auth     | JWT in an httpOnly cookie, bcryptjs password hashing                                              |
 | Security | zod request validation, helmet, express-rate-limit, CORS allow-list                               |
-| External | WeatherAPI.com (called through the backend)                                                       |
+| External | WeatherAPI.com (called through the backend); Resend for email                                     |
 | Tooling  | ESLint 9, Prettier, nodemon                                                                       |
 
 ## Stack history: what changed and why
@@ -75,6 +77,10 @@ npm run lint          # or lint:fix
 npm run format        # or format:check
 ```
 
+### Email
+
+Password reset, email confirmation and the contact form send email through [Resend](https://resend.com). Set `RESEND_API_KEY`, `EMAIL_FROM` (an address on a domain you've verified in Resend) and `SUPPORT_EMAIL` in `backend/.env`. Without `RESEND_API_KEY`, emails are printed to the backend console instead, so the links can still be opened during development.
+
 ### Flights logged before the logbook fields existed
 
 Older flights have no role, landings or night/instrument time. They show "—" in the app and their hours are reported as "role not recorded" instead of being guessed. Editing a flight lets you fill the fields in.
@@ -89,22 +95,25 @@ npm run migrate:logbook -- --apply # writes the defaults
 
 ## Deploy
 
-| Part              | Suggested host   | Settings                                                                                                                                   |
-| ----------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Database          | MongoDB Atlas    | Allow access from your API host                                                                                                            |
-| API (`backend/`)  | Render / Railway | Start command `npm start`. Env vars: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (your frontend URL), `WEATHER_API_KEY`, `NODE_ENV=production` |
-| Web (`frontend/`) | Vercel / Netlify | Build `npm run build`, output `dist`. Env var: `VITE_API_URL=https://<your-api>/api`                                                       |
+| Part              | Suggested host   | Settings                                                                                                                                                                                    |
+| ----------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database          | MongoDB Atlas    | Allow access from your API host                                                                                                                                                             |
+| API (`backend/`)  | Render / Railway | Start command `npm start`. Env vars: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (your frontend URL), `WEATHER_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `SUPPORT_EMAIL`, `NODE_ENV=production` |
+| Web (`frontend/`) | Vercel / Netlify | Build `npm run build`, output `dist`. Env var: `VITE_API_URL=https://<your-api>/api`                                                                                                        |
 
 `vercel.json` and `public/_redirects` make deep links such as `/dashboard` work on Vercel and Netlify.
 
 ## API
 
-All routes except register, login and logout require the auth cookie and only act on the logged-in user's data.
+All routes except register, login, logout, email verification, password reset and contact require the auth cookie and only act on the logged-in user's data. A login token stops working once the account's password changes.
 
 | Method       | Path                                                          | Purpose                                 |
 | ------------ | ------------------------------------------------------------- | --------------------------------------- |
 | POST         | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Account                                 |
 | GET          | `/api/auth/me`                                                | Current user                            |
+| POST         | `/api/auth/verify-email` · `/api/auth/resend-verification`    | Confirm email / send a new link         |
+| POST         | `/api/auth/forgot-password` · `/api/auth/reset-password`      | Email a reset link / set new password   |
+| POST         | `/api/contact`                                                | Contact form                            |
 | GET / POST   | `/api/flights`                                                | List / create flight logs               |
 | PUT / DELETE | `/api/flights/:id`                                            | Update / delete a flight log            |
 | PUT          | `/api/users/me/profile-picture` · `/api/users/me/password`    | Profile                                 |

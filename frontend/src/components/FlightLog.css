@@ -88,11 +88,6 @@
 
 /* ---------- Table ---------- */
 
-.table-wrap {
-  position: relative; /* contain the absolutely positioned screen-reader labels */
-  overflow-x: auto;
-}
-
 .flight-table {
   width: 100%;
   border-collapse: collapse;

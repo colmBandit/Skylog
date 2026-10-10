@@ -630,3 +630,16 @@
     flex: 1;
   }
 }
+
+.contact-form .alert {
+  width: 100%;
+}
+
+/* Spam trap field: kept in the DOM for bots, invisible to people and screen readers */
+.contact-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

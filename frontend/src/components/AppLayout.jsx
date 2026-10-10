@@ -1,13 +1,15 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { FaThLarge, FaPlus, FaUserCheck, FaUser, FaSignOutAlt } from 'react-icons/fa';
+import { FaThLarge, FaPlus, FaChartBar, FaUserCheck, FaUser, FaSignOutAlt } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
 import Avatar from './Avatar';
+import VerifyEmailBanner from './VerifyEmailBanner';
 import './AppLayout.css';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: FaThLarge },
   { to: '/log-flight', label: 'Log flight', icon: FaPlus },
+  { to: '/analytics', label: 'Analytics', icon: FaChartBar },
   { to: '/currency', label: 'Currency', icon: FaUserCheck },
   { to: '/profile', label: 'Profile', icon: FaUser },
 ];
@@ -59,6 +61,7 @@ const AppLayout = () => {
 
       <main className="app-main">
         <div className="app-content">
+          <VerifyEmailBanner />
           <Outlet />
         </div>
       </main>

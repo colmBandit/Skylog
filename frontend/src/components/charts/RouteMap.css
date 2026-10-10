@@ -1,0 +1,80 @@
+.route-map {
+  position: relative;
+  min-height: 300px;
+  border-radius: var(--radius);
+  /* faint chart grid as a backdrop */
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-color: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.route-map svg {
+  display: block;
+}
+
+.route {
+  cursor: pointer;
+  outline: none;
+}
+
+.route-hit {
+  stroke: transparent;
+  stroke-width: 16;
+}
+
+.route-line {
+  opacity: 0.85;
+  transition:
+    opacity var(--transition),
+    filter var(--transition);
+}
+
+.route.active .route-line {
+  opacity: 1;
+  filter: brightness(1.25);
+}
+
+.route:focus-visible .route-line {
+  filter: brightness(1.25) drop-shadow(0 0 3px var(--accent));
+}
+
+.route.dimmed .route-line {
+  opacity: 0.3;
+}
+
+.airport-dot {
+  fill: var(--text);
+  stroke: var(--bg-elevated); /* 2px surface ring keeps the dot legible over lines */
+  stroke-width: 2;
+}
+
+.airport text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--bg-elevated);
+  stroke-width: 3px;
+}
+
+.route-map-tooltip {
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+/* below the drawing, never on top of it */
+.route-map-note {
+  padding: 0 12px 10px;
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.route-map-empty {
+  padding: 40px 16px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-muted);
+}

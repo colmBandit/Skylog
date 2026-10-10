@@ -9,6 +9,10 @@ import Dashboard from './pages/Dashboard';
 import LogFlight from './pages/LogFlight';
 import Profile from './pages/Profile';
 import Currency from './pages/Currency';
+import Analytics from './pages/Analytics';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import VerifyEmail from './pages/VerifyEmail';
 import PrivateRoute from './components/PrivateRoute';
 import AppLayout from './components/AppLayout';
 
@@ -32,6 +36,9 @@ const App = () => {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
 
       <Route
         element={
@@ -48,6 +55,7 @@ const App = () => {
           path="/log-flight/:id?"
           element={<LogFlight flightLogs={flightLogs} setFlightLogs={setFlightLogs} />}
         />
+        <Route path="/analytics" element={<Analytics flightLogs={flightLogs} />} />
         <Route path="/currency" element={<Currency flightLogs={flightLogs} />} />
         <Route path="/profile" element={<Profile flightLogs={flightLogs} />} />
       </Route>

@@ -81,6 +81,31 @@ exports.documentSchema = z.object({
     .transform((value) => (value ? new Date(value) : null)),
 });
 
+exports.emailOnlySchema = z.object({
+  email: z.string().trim().toLowerCase().email('A valid email is required'),
+});
+
+const linkToken = z
+  .string()
+  .trim()
+  .regex(/^[a-f0-9]{64}$/, 'This link is invalid or has expired');
+
+exports.tokenSchema = z.object({ token: linkToken });
+
+exports.resetPasswordSchema = z.object({ token: linkToken, password });
+
+exports.contactSchema = z.object({
+  name: z.string().trim().min(1, 'Your name is required').max(100),
+  email: z.string().trim().email('A valid email is required'),
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Message should be at least 10 characters')
+    .max(5000, 'Message is too long'),
+  // Honeypot: hidden from people, filled in by bots
+  website: z.string().max(200).optional().default(''),
+});
+
 exports.passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   password,

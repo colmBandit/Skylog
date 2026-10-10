@@ -1,7 +1,7 @@
 const User = require('../models/User');
 const FlightLog = require('../models/FlightLog');
 const HttpError = require('../utils/HttpError');
-const { clearAuthCookie } = require('./authController');
+const { clearAuthCookie, setAuthCookie } = require('./authController');
 
 exports.updateProfilePicture = async (req, res) => {
   const user = await User.findByIdAndUpdate(
@@ -22,10 +22,11 @@ exports.changePassword = async (req, res) => {
     throw new HttpError(400, 'Current password is incorrect');
   }
 
-  // Plain text here; the model's pre-save hook hashes it exactly once.
+  // Plain text here; the model's pre-save hook hashes it exactly once and signs out other sessions.
   user.password = password;
   await user.save();
-  res.json({ message: 'Password updated successfully' });
+  setAuthCookie(res, user); // keep this device signed in
+  res.json({ message: 'Password updated. Other devices have been signed out.' });
 };
 
 // ---------- Licences, medicals & ratings ----------

@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fa';
 import Logo from '../components/Logo';
 import Footer from '../components/Footer';
+import ContactForm from '../components/ContactForm';
 import './Home.css';
 
 const NAV_LINKS = [
@@ -281,25 +282,7 @@ const Home = () => (
               form.
             </p>
           </div>
-          <form className="contact-form">
-            <div className="form-grid">
-              <label className="field">
-                <span className="field-label">Your name</span>
-                <input className="input" type="text" required />
-              </label>
-              <label className="field">
-                <span className="field-label">Your email</span>
-                <input className="input" type="email" required />
-              </label>
-              <label className="field span-2">
-                <span className="field-label">Your message</span>
-                <textarea className="input" required></textarea>
-              </label>
-            </div>
-            <button type="submit" className="btn btn-primary">
-              Send Message
-            </button>
-          </form>
+          <ContactForm />
         </div>
       </section>
     </main>

@@ -10,12 +10,13 @@ const HIGHLIGHTS = [
   'Export your logbook to PDF anytime',
 ];
 
-// Split-screen shell shared by the sign-in and sign-up pages.
-const AuthLayout = ({ title, subtitle, children, footer }) => {
+// Split-screen shell shared by the sign-in, sign-up and account-recovery pages.
+// Signed-in users are sent to the dashboard unless the page allows them (email links).
+const AuthLayout = ({ title, subtitle, children, footer, allowSignedIn = false }) => {
   const { user, loading } = useAuth();
 
   if (loading) return null;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user && !allowSignedIn) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="auth-page">
@@ -33,7 +34,7 @@ const AuthLayout = ({ title, subtitle, children, footer }) => {
           <h1 className="auth-title">{title}</h1>
           <p className="auth-subtitle">{subtitle}</p>
           {children}
-          <p className="auth-footer">{footer}</p>
+          {footer && <p className="auth-footer">{footer}</p>}
         </div>
       </div>
 

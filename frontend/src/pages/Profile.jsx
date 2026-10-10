@@ -146,6 +146,18 @@ const Profile = ({ flightLogs }) => {
                 <dt>Email</dt>
                 <dd>{user.email}</dd>
               </div>
+              <div>
+                <dt>Email status</dt>
+                <dd>
+                  {user.emailVerified ? (
+                    <span className="badge badge-success">
+                      <FaCheckCircle aria-hidden="true" /> Confirmed
+                    </span>
+                  ) : (
+                    <span className="badge badge-amber">Not confirmed</span>
+                  )}
+                </dd>
+              </div>
               {memberSince && (
                 <div>
                   <dt>Member since</dt>

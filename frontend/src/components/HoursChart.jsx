@@ -1,17 +1,7 @@
 import { useMemo, useState } from 'react';
 import { getHoursByMonth } from '../utils/flightStats';
+import { niceTicks, formatHours } from '../utils/chart';
 import './HoursChart.css';
-
-// Axis ticks on a clean 1 / 2 / 5 x 10^n step (0, 2, 4, 6 rather than 0, 1.3, 2.5...).
-const niceTicks = (peak, target = 4) => {
-  const raw = Math.max(peak, 1) / target;
-  const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((s) => s * magnitude).find((s) => s >= raw);
-  const count = Math.ceil(Math.max(peak, 1) / step);
-  return Array.from({ length: count + 1 }, (_, i) => +(i * step).toFixed(6));
-};
-
-const formatHours = (h) => (Number.isInteger(h) || h >= 10 ? h.toFixed(0) : h.toFixed(1));
 
 // Hours flown per month for the last 12 months (completed flights only).
 const HoursChart = ({ flightLogs }) => {
@@ -91,25 +81,28 @@ const HoursChart = ({ flightLogs }) => {
       )}
 
       {/* Same data as a table for screen readers */}
-      <table className="visually-hidden">
-        <caption>Flight hours per month, last 12 months</caption>
-        <thead>
-          <tr>
-            <th>Month</th>
-            <th>Hours</th>
-            <th>Flights</th>
-          </tr>
-        </thead>
-        <tbody>
-          {months.map((m) => (
-            <tr key={m.key}>
-              <td>{m.longLabel}</td>
-              <td>{m.hours.toFixed(1)}</td>
-              <td>{m.flights}</td>
+      {/* hidden wrapper clips the table: a <table> won't shrink to 1px on its own */}
+      <div className="visually-hidden">
+        <table>
+          <caption>Flight hours per month, last 12 months</caption>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Hours</th>
+              <th>Flights</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {months.map((m) => (
+              <tr key={m.key}>
+                <td>{m.longLabel}</td>
+                <td>{m.hours.toFixed(1)}</td>
+                <td>{m.flights}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 };

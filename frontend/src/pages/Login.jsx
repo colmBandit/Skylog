@@ -56,9 +56,15 @@ const Login = () => {
             autoFocus
           />
         </label>
-        <label className="field">
-          <span className="field-label">Password</span>
+        <div className="field">
+          <div className="field-label-row">
+            <label className="field-label" htmlFor="login-password">
+              Password
+            </label>
+            <Link to="/forgot-password">Forgot password?</Link>
+          </div>
           <input
+            id="login-password"
             className="input"
             type="password"
             autoComplete="current-password"
@@ -66,7 +72,7 @@ const Login = () => {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-        </label>
+        </div>
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>

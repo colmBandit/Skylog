@@ -422,6 +422,12 @@ select.input {
   background-repeat: no-repeat;
 }
 
+/* Horizontal scroll container for wide tables; position contains screen-reader-only labels */
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
 /* ---------- App page scaffolding ---------- */
 
 .page-header {
