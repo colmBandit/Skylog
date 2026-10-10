@@ -5,9 +5,11 @@ A digital flight logbook for pilots: log flights, see stats and local weather, a
 ## Features
 
 - **Log and plan flights.** Record flights you've flown, or add future ones. A flight counts as _upcoming_ until its departure time passes, and upcoming flights stay out of your hours and stats.
-- **Dashboard.** Flight hours, completed flights, top destination and top aircraft; a monthly flight-hours chart for the last 12 months; and the next upcoming flights with a countdown.
-- **Flight log.** Search by airport, aircraft or notes, filter by status (completed/upcoming) and time period, with pagination.
+- **Pilot logbook fields.** Aircraft registration; your role (PIC, co-pilot, dual, instructor) with the other pilot's name; night and instrument time (entered as `1:30` or `1.5`); cross-country; day and night landings.
+- **Dashboard.** Flight hours, completed flights, top destination and top aircraft; a monthly flight-hours chart for the last 12 months; the next upcoming flights with a countdown; and logbook totals by role, night, instrument, cross-country and landings.
+- **Flight log.** Search by airport, aircraft, registration, crew name or notes, filter by status (completed/upcoming) and time period, with pagination.
 - **Log again.** Copy an existing flight into a new entry for routes you fly often.
+- **Currency.** Passenger and night recency worked out from your logged landings (3 in the last 90 days, overall and per aircraft type) with a "current until" date, plus expiry tracking for your licences, medicals and ratings. The dashboard warns when a document has expired or expires within 30 days, or when passenger currency lapses or runs out within 14 days. The rules follow the common ICAO baseline; check your own authority's requirements.
 - **Exports.** A formatted PDF logbook (summary, totals, upcoming flights, signature line, page numbers) and a CSV for spreadsheets. Both export whatever the current filters show.
 - **Profile.** Profile photo, password change, account deletion.
 - **Weather.** Current conditions at your location (requires a WeatherAPI.com key on the backend).
@@ -73,6 +75,18 @@ npm run lint          # or lint:fix
 npm run format        # or format:check
 ```
 
+### Flights logged before the logbook fields existed
+
+Older flights have no role, landings or night/instrument time. They show "—" in the app and their hours are reported as "role not recorded" instead of being guessed. Editing a flight lets you fill the fields in.
+
+To fill them in bulk instead (every old flight becomes PIC with one day landing, and only missing fields are set):
+
+```bash
+cd backend
+npm run migrate:logbook            # dry run: shows what would change
+npm run migrate:logbook -- --apply # writes the defaults
+```
+
 ## Deploy
 
 | Part              | Suggested host   | Settings                                                                                                                                   |
@@ -94,5 +108,7 @@ All routes except register, login and logout require the auth cookie and only ac
 | GET / POST   | `/api/flights`                                                | List / create flight logs               |
 | PUT / DELETE | `/api/flights/:id`                                            | Update / delete a flight log            |
 | PUT          | `/api/users/me/profile-picture` · `/api/users/me/password`    | Profile                                 |
+| POST         | `/api/users/me/documents`                                     | Add a licence / medical / rating        |
+| PUT / DELETE | `/api/users/me/documents/:docId`                              | Update / remove a document              |
 | DELETE       | `/api/users/me`                                               | Delete account and its flight logs      |
 | GET          | `/api/weather?lat=&lon=`                                      | Current weather (key stays server-side) |

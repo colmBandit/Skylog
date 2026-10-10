@@ -24,6 +24,7 @@ import {
   toDateKey,
   departureDateTime,
 } from '../utils/dates';
+import { roleLabel, formatHM, hasLogbookFields } from '../utils/logbook';
 import { exportLogbookPdf } from '../utils/exportPdf';
 import { exportFlightsCsv } from '../utils/exportCsv';
 import './FlightLog.css';
@@ -54,7 +55,15 @@ const periodStart = (period) => {
 };
 
 const matchesQuery = (log, query) =>
-  [log.whereFrom, log.destination, log.aircraftType, log.landingType, log.notes]
+  [
+    log.whereFrom,
+    log.destination,
+    log.aircraftType,
+    log.aircraftRegistration,
+    log.picName,
+    log.landingType,
+    log.notes,
+  ]
     .join(' ')
     .toLowerCase()
     .includes(query);
@@ -241,9 +250,10 @@ const FlightLog = ({ flightLogs, setFlightLogs }) => {
                 <th>Date</th>
                 <th>Route</th>
                 <th>Aircraft</th>
+                <th className="col-role">Role</th>
                 <th className="col-times">Out – In</th>
-                <th>Duration</th>
-                <th className="col-landing">Landing</th>
+                <th>Time</th>
+                <th className="col-landing">Landings</th>
                 <th className="col-notes">Notes</th>
                 <th>
                   <span className="visually-hidden">Actions</span>
@@ -274,13 +284,60 @@ const FlightLog = ({ flightLogs, setFlightLogs }) => {
                         </span>
                       </div>
                     </td>
-                    <td>{log.aircraftType}</td>
+                    <td>
+                      <div className="cell-stack">
+                        <span>{log.aircraftType}</span>
+                        {log.aircraftRegistration && (
+                          <small className="mono">{log.aircraftRegistration}</small>
+                        )}
+                      </div>
+                    </td>
+                    <td className="col-role">
+                      {hasLogbookFields(log) ? (
+                        <span
+                          className={`badge role-badge role-${log.role}`}
+                          title={log.picName || undefined}
+                        >
+                          {roleLabel(log.role)}
+                        </span>
+                      ) : (
+                        <span className="muted" title="Logged before roles were tracked">
+                          —
+                        </span>
+                      )}
+                    </td>
                     <td className="mono cell-times col-times">
                       {log.departureTime} – {log.arrivalTime}
                     </td>
-                    <td className="mono">{formatDuration(getFlightDurationHours(log))}</td>
+                    <td>
+                      <div className="cell-stack">
+                        <span className="mono">{formatDuration(getFlightDurationHours(log))}</span>
+                        {(log.nightMinutes > 0 ||
+                          log.instrumentMinutes > 0 ||
+                          log.crossCountry) && (
+                          <span className="time-tags">
+                            {log.nightMinutes > 0 && (
+                              <small title="Night time">N {formatHM(log.nightMinutes)}</small>
+                            )}
+                            {log.instrumentMinutes > 0 && (
+                              <small title="Instrument time">
+                                IFR {formatHM(log.instrumentMinutes)}
+                              </small>
+                            )}
+                            {log.crossCountry && <small title="Cross-country">XC</small>}
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="col-landing">
-                      <span className="badge">{log.landingType}</span>
+                      <div className="cell-stack">
+                        <span className="mono" title="Day / night landings">
+                          {hasLogbookFields(log)
+                            ? `${log.dayLandings ?? 0} / ${log.nightLandings ?? 0}`
+                            : '—'}
+                        </span>
+                        <small>{log.landingType}</small>
+                      </div>
                     </td>
                     <td className="col-notes">
                       <span className="cell-notes" title={log.notes}>

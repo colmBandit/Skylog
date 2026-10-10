@@ -1,5 +1,9 @@
 import { getFlightDurationHours } from './flightStats';
+import { roleLabel, hasLogbookFields } from './logbook';
 import { toDateKey, isUpcoming, todayKey } from './dates';
+
+// Logbook fields are blank (not zero) for flights logged before they existed
+const recorded = (log, get) => (hasLogbookFields(log) ? get(log) : '');
 
 const COLUMNS = [
   ['Date', (log) => toDateKey(log.date)],
@@ -7,9 +11,17 @@ const COLUMNS = [
   ['From', (log) => log.whereFrom],
   ['To', (log) => log.destination],
   ['Aircraft', (log) => log.aircraftType],
+  ['Registration', (log) => log.aircraftRegistration || ''],
   ['Departure', (log) => log.departureTime],
   ['Arrival', (log) => log.arrivalTime],
   ['Duration (h)', (log) => getFlightDurationHours(log).toFixed(2)],
+  ['Role', (log) => (hasLogbookFields(log) ? roleLabel(log.role) : '')],
+  ['PIC / instructor / student', (log) => log.picName || ''],
+  ['Night (h)', (log) => recorded(log, (l) => (l.nightMinutes / 60).toFixed(2))],
+  ['Instrument (h)', (log) => recorded(log, (l) => (l.instrumentMinutes / 60).toFixed(2))],
+  ['Cross-country', (log) => recorded(log, (l) => (l.crossCountry ? 'Yes' : 'No'))],
+  ['Day landings', (log) => recorded(log, (l) => l.dayLandings ?? 0)],
+  ['Night landings', (log) => recorded(log, (l) => l.nightLandings ?? 0)],
   ['Landing', (log) => log.landingType],
   ['Notes', (log) => log.notes || ''],
 ];

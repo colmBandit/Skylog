@@ -1,0 +1,285 @@
+.recency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* ---------- Recency cards ---------- */
+
+.recency-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 3px solid var(--border-strong);
+}
+
+.recency-card.status-current {
+  border-top-color: var(--success);
+}
+
+.recency-card.status-expiring {
+  border-top-color: var(--amber);
+}
+
+.recency-card.status-lapsed {
+  border-top-color: var(--danger);
+}
+
+.recency-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recency-headline {
+  font-size: 17px;
+}
+
+.recency-headline strong {
+  font-weight: 700;
+}
+
+/* Meter: fill carries the status; the track is a quieter step of the surface */
+.recency-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+
+.recency-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.status-current .recency-meter span {
+  background: var(--success);
+}
+
+.status-expiring .recency-meter span {
+  background: var(--amber);
+}
+
+.status-lapsed .recency-meter span {
+  background: var(--danger);
+}
+
+.recency-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- By type ---------- */
+
+.by-type {
+  margin-bottom: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.by-type .card-header {
+  margin: 0;
+  padding: 20px 24px;
+}
+
+.by-type-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.by-type-table th {
+  padding: 10px 24px;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.by-type-table td {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.by-type-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.currency-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 4px 32px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.currency-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+/* ---------- Documents ---------- */
+
+.documents-alert {
+  margin-bottom: 16px;
+}
+
+.document-form {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.document-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-row {
+  display: grid;
+  /* fixed expiry + status columns so rows line up */
+  grid-template-columns: auto minmax(0, 1fr) 150px 132px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.document-row.status-valid {
+  border-left-color: var(--success);
+}
+
+.document-row.status-expiring {
+  border-left-color: var(--amber);
+}
+
+.document-row.status-expired {
+  border-left-color: var(--danger);
+}
+
+.document-editing .document-form {
+  margin-bottom: 0;
+}
+
+.document-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.document-main,
+.document-expiry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.document-main strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-main .muted,
+.document-expiry small {
+  font-size: 12px;
+}
+
+.document-row > .badge {
+  justify-self: start;
+}
+
+.document-expiry {
+  align-items: flex-end;
+  text-align: right;
+  font-size: 14px;
+}
+
+.row-actions .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.documents-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.documents-empty svg {
+  font-size: 26px;
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .recency-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  /* name gets the full width; expiry + status move to a second line */
+  .document-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+
+  .document-icon {
+    display: none;
+  }
+
+  .document-main strong {
+    white-space: normal;
+  }
+
+  .document-row .row-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .document-expiry {
+    grid-column: 1;
+    grid-row: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .document-row > .badge {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+}

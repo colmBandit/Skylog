@@ -1,0 +1,50 @@
+.currency-alerts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+
+.currency-alerts.is-warning {
+  background: var(--amber-soft);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.currency-alerts.is-danger {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.currency-alerts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.currency-alerts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.currency-alerts li svg {
+  flex-shrink: 0;
+}
+
+.currency-alerts .level-danger svg {
+  color: var(--danger);
+}
+
+.currency-alerts .level-warning svg {
+  color: var(--amber);
+}

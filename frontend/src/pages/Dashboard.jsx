@@ -7,6 +7,8 @@ import StatCard from '../components/StatCard';
 import HoursChart from '../components/HoursChart';
 import UpcomingFlights from '../components/UpcomingFlights';
 import FlightLog from '../components/FlightLog';
+import LogbookTotals from '../components/LogbookTotals';
+import CurrencyAlerts from '../components/CurrencyAlerts';
 import {
   getTotalFlightHours,
   getMostVisitedDestination,
@@ -84,6 +86,8 @@ const Dashboard = ({ flightLogs, setFlightLogs }) => {
         </div>
       </header>
 
+      <CurrencyAlerts flightLogs={flightLogs} />
+
       <section className="stats-grid" aria-label="Flight statistics">
         <StatCard
           label="Flight hours"
@@ -117,6 +121,8 @@ const Dashboard = ({ flightLogs, setFlightLogs }) => {
         <HoursChart flightLogs={completed} />
         <UpcomingFlights upcoming={upcoming} />
       </div>
+
+      <LogbookTotals flightLogs={completed} />
 
       <FlightLog flightLogs={flightLogs} setFlightLogs={setFlightLogs} />
     </>

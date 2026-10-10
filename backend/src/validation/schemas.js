@@ -16,15 +16,69 @@ exports.loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-exports.flightLogSchema = z.object({
-  date: z.coerce.date({ invalid_type_error: 'A valid date is required' }),
-  aircraftType: z.string().trim().min(1, 'Aircraft type is required').max(100),
-  departureTime: timeString,
-  arrivalTime: timeString,
-  whereFrom: z.string().trim().min(1, 'Departure location is required').max(100),
-  destination: z.string().trim().min(1, 'Destination is required').max(100),
-  landingType: z.string().trim().min(1, 'Landing type is required').max(100),
-  notes: z.string().max(2000).optional().default(''),
+const { FLIGHT_ROLES } = require('../models/FlightLog');
+
+const toMinutes = (time) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+
+// Block time in minutes; an arrival earlier than departure crossed midnight.
+const flightMinutes = ({ departureTime, arrivalTime }) => {
+  const minutes = toMinutes(arrivalTime) - toMinutes(departureTime);
+  return minutes < 0 ? minutes + 24 * 60 : minutes;
+};
+
+const minutesField = z
+  .number()
+  .int()
+  .min(0)
+  .max(24 * 60)
+  .default(0);
+const landingsField = z.number().int().min(0, 'Landings cannot be negative').max(99).default(0);
+
+exports.flightLogSchema = z
+  .object({
+    date: z.coerce.date({ invalid_type_error: 'A valid date is required' }),
+    aircraftType: z.string().trim().min(1, 'Aircraft type is required').max(100),
+    aircraftRegistration: z.string().trim().toUpperCase().max(15).optional().default(''),
+    departureTime: timeString,
+    arrivalTime: timeString,
+    whereFrom: z.string().trim().min(1, 'Departure location is required').max(100),
+    destination: z.string().trim().min(1, 'Destination is required').max(100),
+    landingType: z.string().trim().min(1, 'Landing type is required').max(100),
+    role: z.enum(FLIGHT_ROLES, {
+      errorMap: () => ({ message: 'Choose your role on this flight' }),
+    }),
+    picName: z.string().trim().max(100).optional().default(''),
+    nightMinutes: minutesField,
+    instrumentMinutes: minutesField,
+    crossCountry: z.boolean().default(false),
+    dayLandings: landingsField,
+    nightLandings: landingsField,
+    notes: z.string().max(2000).optional().default(''),
+  })
+  .superRefine((flight, ctx) => {
+    const total = flightMinutes(flight);
+    if (flight.nightMinutes > total) {
+      ctx.addIssue({ code: 'custom', message: 'Night time cannot exceed the flight time' });
+    }
+    if (flight.instrumentMinutes > total) {
+      ctx.addIssue({ code: 'custom', message: 'Instrument time cannot exceed the flight time' });
+    }
+  });
+
+const { DOCUMENT_KINDS } = require('../models/User');
+
+exports.documentSchema = z.object({
+  kind: z.enum(DOCUMENT_KINDS, { errorMap: () => ({ message: 'Choose a document type' }) }),
+  name: z.string().trim().min(1, 'Document name is required').max(80),
+  reference: z.string().trim().max(50).optional().default(''),
+  // "yyyy-MM-dd" from a date input, or null/empty for documents that don't expire
+  expiresOn: z
+    .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expiry must be a valid date'), z.null()])
+    .optional()
+    .transform((value) => (value ? new Date(value) : null)),
 });
 
 exports.passwordSchema = z.object({

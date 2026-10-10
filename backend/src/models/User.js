@@ -1,8 +1,27 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const DOCUMENT_KINDS = ['licence', 'medical', 'rating', 'other'];
+const MAX_DOCUMENTS = 30;
+
+// A licence, medical certificate, rating, etc. with an optional expiry date.
+const DocumentSchema = new mongoose.Schema(
+  {
+    kind: { type: String, enum: DOCUMENT_KINDS, required: true },
+    name: { type: String, required: true, trim: true },
+    reference: { type: String, trim: true, default: '' },
+    expiresOn: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
 const UserSchema = new mongoose.Schema(
   {
+    documents: {
+      type: [DocumentSchema],
+      default: [],
+      validate: [(docs) => docs.length <= MAX_DOCUMENTS, `At most ${MAX_DOCUMENTS} documents`],
+    },
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, required: true, trim: true },
     username: { type: String, required: true, unique: true, trim: true },
@@ -33,3 +52,5 @@ UserSchema.set('toJSON', {
 });
 
 module.exports = mongoose.model('User', UserSchema);
+module.exports.DOCUMENT_KINDS = DOCUMENT_KINDS;
+module.exports.MAX_DOCUMENTS = MAX_DOCUMENTS;

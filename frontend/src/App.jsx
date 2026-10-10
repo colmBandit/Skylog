@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import LogFlight from './pages/LogFlight';
 import Profile from './pages/Profile';
+import Currency from './pages/Currency';
 import PrivateRoute from './components/PrivateRoute';
 import AppLayout from './components/AppLayout';
 
@@ -47,6 +48,7 @@ const App = () => {
           path="/log-flight/:id?"
           element={<LogFlight flightLogs={flightLogs} setFlightLogs={setFlightLogs} />}
         />
+        <Route path="/currency" element={<Currency flightLogs={flightLogs} />} />
         <Route path="/profile" element={<Profile flightLogs={flightLogs} />} />
       </Route>
 

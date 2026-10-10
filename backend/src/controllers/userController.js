@@ -28,6 +28,41 @@ exports.changePassword = async (req, res) => {
   res.json({ message: 'Password updated successfully' });
 };
 
+// ---------- Licences, medicals & ratings ----------
+
+const MAX_DOCUMENTS = User.MAX_DOCUMENTS;
+
+exports.addDocument = async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) throw new HttpError(404, 'User not found');
+  if (user.documents.length >= MAX_DOCUMENTS) {
+    throw new HttpError(400, `You can store up to ${MAX_DOCUMENTS} documents`);
+  }
+  user.documents.push(req.body);
+  await user.save();
+  res.status(201).json({ documents: user.documents });
+};
+
+exports.updateDocument = async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) throw new HttpError(404, 'User not found');
+  const doc = user.documents.id(req.params.docId);
+  if (!doc) throw new HttpError(404, 'Document not found');
+  doc.set(req.body);
+  await user.save();
+  res.json({ documents: user.documents });
+};
+
+exports.deleteDocument = async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) throw new HttpError(404, 'User not found');
+  const doc = user.documents.id(req.params.docId);
+  if (!doc) throw new HttpError(404, 'Document not found');
+  doc.deleteOne();
+  await user.save();
+  res.json({ documents: user.documents });
+};
+
 exports.deleteAccount = async (req, res) => {
   const user = await User.findByIdAndDelete(req.userId);
   if (!user) throw new HttpError(404, 'User not found');

@@ -392,6 +392,18 @@ textarea.input {
   color: var(--accent);
 }
 
+.badge-success {
+  background: var(--success-soft);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: var(--success);
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--danger);
+}
+
 .badge-amber {
   background: var(--amber-soft);
   border-color: rgba(251, 191, 36, 0.3);

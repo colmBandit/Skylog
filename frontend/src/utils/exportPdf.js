@@ -2,10 +2,10 @@ import {
   getFlightDurationHours,
   getMostVisitedDestination,
   getFavoriteAircraftType,
-  formatDuration,
   splitAirport,
 } from './flightStats';
 import { formatFlightDate, todayKey } from './dates';
+import { roleLabel, formatHM, flightMinutes, hasLogbookFields, getLogbookTotals } from './logbook';
 
 // Brand colours as RGB for jsPDF
 const NAVY = [11, 18, 32];
@@ -22,20 +22,55 @@ const PAGE_W = 297; // A4 landscape, mm
 const PAGE_H = 210;
 const MARGIN = 14;
 
-const HEAD = ['#', 'Date', 'From', 'To', 'Aircraft', 'Dep', 'Arr', 'Time', 'Landing', 'Notes'];
-
-const toRow = (log, index) => [
-  index + 1,
-  formatFlightDate(log.date),
-  splitAirport(log.whereFrom).code,
-  splitAirport(log.destination).code,
-  log.aircraftType,
-  log.departureTime,
-  log.arrivalTime,
-  formatDuration(getFlightDurationHours(log)),
-  log.landingType,
-  log.notes || '',
+// Column order matters: TIME_COL etc. index into it for the totals row.
+const HEAD = [
+  '#',
+  'Date',
+  'From',
+  'To',
+  'Aircraft',
+  'Reg.',
+  'Dep',
+  'Arr',
+  'Time',
+  'Role',
+  'Night',
+  'IFR',
+  'Ldg D/N',
+  'Remarks',
 ];
+const TIME_COL = 8;
+
+const remarks = (log) =>
+  [
+    log.landingType,
+    log.picName &&
+      `${log.role === 'instructor' ? 'Student' : log.role === 'dual' ? 'Instructor' : 'PIC'}: ${log.picName}`,
+    log.crossCountry && 'Cross-country',
+    log.notes,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+const toRow = (log, index) => {
+  const recorded = hasLogbookFields(log);
+  return [
+    index + 1,
+    formatFlightDate(log.date),
+    splitAirport(log.whereFrom).code,
+    splitAirport(log.destination).code,
+    log.aircraftType,
+    log.aircraftRegistration || '-',
+    log.departureTime,
+    log.arrivalTime,
+    formatHM(flightMinutes(log)),
+    recorded ? roleLabel(log.role) : '-',
+    recorded ? formatHM(log.nightMinutes) : '-',
+    recorded ? formatHM(log.instrumentMinutes) : '-',
+    recorded ? `${log.dayLandings ?? 0} / ${log.nightLandings ?? 0}` : '-',
+    remarks(log),
+  ];
+};
 
 const totalHours = (logs) => logs.reduce((sum, log) => sum + getFlightDurationHours(log), 0);
 
@@ -81,7 +116,7 @@ const drawSummary = (doc, completed, periodLabel, y) => {
   const hours = totalHours(completed);
   const cards = [
     ['Completed flights', String(completed.length)],
-    ['Total flight time', `${formatDuration(hours)}  (${hours.toFixed(2)} h)`],
+    ['Total flight time', `${formatHM(hours * 60)}  (${hours.toFixed(2)} h)`],
     ['Top destination', getMostVisitedDestination(completed) || '-'],
     ['Top aircraft', getFavoriteAircraftType(completed) || '-'],
   ];
@@ -108,7 +143,29 @@ const drawSummary = (doc, completed, periodLabel, y) => {
     doc.text(fitted, x + 5, top + 13.5);
   });
 
-  return top + 18;
+  // Licence-style breakdown under the cards
+  const t = getLogbookTotals(completed);
+  const parts = [
+    `PIC ${formatHM(t.byRole.pic)}`,
+    `Co-pilot ${formatHM(t.byRole.copilot)}`,
+    `Dual ${formatHM(t.byRole.dual)}`,
+    `Instructor ${formatHM(t.byRole.instructor)}`,
+    `Night ${formatHM(t.night)}`,
+    `Instrument ${formatHM(t.instrument)}`,
+    `Cross-country ${formatHM(t.crossCountry)}`,
+    `Landings ${t.dayLandings} day / ${t.nightLandings} night`,
+  ];
+  if (t.byRole.unspecified) parts.push(`Role not recorded ${formatHM(t.byRole.unspecified)}`);
+
+  const rowTop = top + 22;
+  doc.setFillColor(...PANEL);
+  doc.roundedRect(MARGIN, rowTop, PAGE_W - MARGIN * 2, 9, 2, 2, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(...INK);
+  doc.text(parts.join('     '), MARGIN + 5, rowTop + 5.8);
+
+  return rowTop + 9;
 };
 
 const drawSectionTitle = (doc, title, count, y) => {
@@ -131,9 +188,9 @@ const tableStyles = (headColor) => ({
   margin: { left: MARGIN, right: MARGIN, bottom: 18, top: 16 },
   styles: {
     font: 'helvetica',
-    fontSize: 8.5,
+    fontSize: 8,
     textColor: INK,
-    cellPadding: { top: 2.6, bottom: 2.6, left: 2.5, right: 2.5 },
+    cellPadding: { top: 2.4, bottom: 2.4, left: 2, right: 2 },
     lineColor: LINE,
     lineWidth: { bottom: 0.2 },
     valign: 'middle',
@@ -142,21 +199,25 @@ const tableStyles = (headColor) => ({
     fillColor: headColor,
     textColor: [255, 255, 255],
     fontStyle: 'bold',
-    fontSize: 8,
+    fontSize: 7.5,
     lineWidth: 0,
   },
   alternateRowStyles: { fillColor: ROW_ALT },
   columnStyles: {
-    0: { cellWidth: 9, textColor: MUTED },
-    1: { cellWidth: 24 },
-    2: { cellWidth: 16, fontStyle: 'bold' },
-    3: { cellWidth: 16, fontStyle: 'bold' },
-    4: { cellWidth: 38 },
-    5: { cellWidth: 14, font: 'courier' },
-    6: { cellWidth: 14, font: 'courier' },
-    7: { cellWidth: 18, font: 'courier', fontStyle: 'bold' },
-    8: { cellWidth: 34 },
-    9: { cellWidth: 'auto', textColor: MUTED },
+    0: { cellWidth: 8, textColor: MUTED },
+    1: { cellWidth: 22 },
+    2: { cellWidth: 12, fontStyle: 'bold' },
+    3: { cellWidth: 12, fontStyle: 'bold' },
+    4: { cellWidth: 26 },
+    5: { cellWidth: 16, font: 'courier' },
+    6: { cellWidth: 14, font: 'courier' }, // "09:00" in courier needs ~13mm with padding
+    7: { cellWidth: 14, font: 'courier' },
+    8: { cellWidth: 14, font: 'courier', fontStyle: 'bold' },
+    9: { cellWidth: 16 },
+    10: { cellWidth: 13, font: 'courier' },
+    11: { cellWidth: 13, font: 'courier' },
+    12: { cellWidth: 14, font: 'courier', halign: 'center' },
+    13: { cellWidth: 'auto', textColor: MUTED, fontSize: 7.5 },
   },
 });
 
@@ -188,7 +249,8 @@ const drawFooters = (doc, user) => {
 };
 
 const drawCertification = (doc, user, y) => {
-  if (y > PAGE_H - 48) {
+  // Block is ~16mm tall; keep it clear of the footer rule at PAGE_H - 11
+  if (y > PAGE_H - 30) {
     doc.addPage();
     y = 24;
   }
@@ -197,7 +259,7 @@ const drawCertification = (doc, user, y) => {
   doc.setTextColor(...MUTED);
   doc.text('I certify that the entries in this logbook are true and correct.', MARGIN, y);
 
-  const lineY = y + 18;
+  const lineY = y + 12;
   doc.setDrawColor(...MUTED);
   doc.setLineWidth(0.3);
   doc.line(MARGIN, lineY, MARGIN + 80, lineY);
@@ -256,18 +318,25 @@ export const exportLogbookPdf = async ({ user, completed, upcoming, periodLabel 
         ],
     foot: flown.length
       ? [
-          [
-            { content: 'Total', colSpan: 7, styles: { halign: 'right' } },
-            formatDuration(totalHours(flown)),
-            { content: `${flown.length} flights`, colSpan: 2 },
-          ],
+          (() => {
+            const t = getLogbookTotals(flown);
+            return [
+              { content: 'Total', colSpan: TIME_COL, styles: { halign: 'right' } },
+              formatHM(t.total),
+              '',
+              formatHM(t.night),
+              formatHM(t.instrument),
+              `${t.dayLandings} / ${t.nightLandings}`,
+              `${flown.length} flights`,
+            ];
+          })(),
         ]
       : undefined,
     footStyles: {
       fillColor: [224, 242, 254],
       textColor: SKY_DARK,
       fontStyle: 'bold',
-      font: 'helvetica',
+      font: 'courier',
     },
     showFoot: 'lastPage',
   });
