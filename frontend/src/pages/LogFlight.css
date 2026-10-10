@@ -1,0 +1,50 @@
+.log-flight-page {
+  display: flex;
+}
+
+.log-flight-content {
+  flex: 1;
+  padding: 20px;
+  background-color: #0e1436;
+  border-radius: 10px;
+  margin: 20px;
+  color: #ffffff;
+}
+
+.log-flight-form {
+  background-color: #0e1436;
+  padding: 20px;
+  border-radius: 10px;
+  color: #ffffff;
+}
+
+.log-flight-form h2 {
+  color: #00bcd4;
+  margin-bottom: 20px;
+}
+
+.log-flight-form input,
+.log-flight-form textarea,
+.log-flight-form button {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 5px;
+}
+
+.log-flight-form input,
+.log-flight-form textarea {
+  background-color: #d0cece;
+  color: #02092bf0;
+}
+
+.log-flight-form button {
+  background-color: #00bcd4;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.log-flight-form button:hover {
+  background-color: #0097a7;
+}

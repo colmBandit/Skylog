@@ -1,0 +1,132 @@
+.profile-page {
+  display: flex;
+}
+
+.profile-content {
+  flex: 1;
+  padding: 20px;
+  background-color: #ffffff;
+  color: #333;
+}
+
+.profile-card {
+  background-color: #0e1436;
+  padding: 20px;
+  border-radius: 10px;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.profile-picture {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-picture img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-right: 20px;
+  background-color: #0097a7;
+}
+
+.profile-picture input {
+  padding: 5px;
+}
+.profile-picture button{
+  background-color: #00bcd4;
+  color: #ffffff;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.profile-info p {
+  margin: 10px 0;
+}
+
+.profile-info input {
+  width: 100%;
+  padding: 5px;
+  margin-top: 5px;
+  background-color: #2a2a2a;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+}
+
+.profile-actions button {
+  background-color: #00bcd4;
+  color: #ffffff;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.profile-actions button:hover {
+  background-color: #0097a7;
+}
+
+.user-statistics, .recent-activity, .account-settings, .account-deletion {
+  background-color: #0e1436;
+  padding: 20px;
+  border-radius: 10px;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.user-statistics h3, .recent-activity h3, .account-settings h3, .account-deletion h3 {
+  color: #00bcd4;
+  margin-bottom: 20px;
+}
+
+.recent-activity ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.recent-activity ul li {
+  margin-bottom: 10px;
+}
+
+.account-settings input {
+  display: block;
+  margin-bottom: 10px;
+  padding: 8px;
+  width: calc(50% - 10px);
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.account-settings button {
+  padding: 10px 20px;
+  background-color: #00bcd4;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.account-settings button:hover {
+  background-color: #0097a7;
+}
+
+.account-deletion button {
+  padding: 10px 20px;
+  background-color: #d9534f;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.account-deletion button:hover {
+  background-color: #c9302c;
+}
