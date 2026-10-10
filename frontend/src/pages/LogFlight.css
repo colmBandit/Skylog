@@ -1,50 +1,117 @@
-.log-flight-page {
+.log-flight {
+  max-width: 760px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.log-form {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
 }
 
-.log-flight-content {
-  flex: 1;
-  padding: 20px;
-  background-color: #0e1436;
-  border-radius: 10px;
-  margin: 20px;
-  color: #ffffff;
+.form-section {
+  margin: 0;
+  padding: 0 0 24px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.log-flight-form {
-  background-color: #0e1436;
-  padding: 20px;
-  border-radius: 10px;
-  color: #ffffff;
+.form-section:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
-.log-flight-form h2 {
-  color: #00bcd4;
-  margin-bottom: 20px;
+.form-section legend {
+  margin-bottom: 14px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.log-flight-form input,
-.log-flight-form textarea,
-.log-flight-form button {
-  width: 100%;
-  padding: 10px;
-  margin: 10px 0;
-  border: none;
-  border-radius: 5px;
+.times-grid {
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
 }
 
-.log-flight-form input,
-.log-flight-form textarea {
-  background-color: #d0cece;
-  color: #02092bf0;
+.duration-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
 }
 
-.log-flight-form button {
-  background-color: #00bcd4;
-  color: #ffffff;
-  cursor: pointer;
+.duration-readout svg {
+  color: var(--amber);
 }
 
-.log-flight-form button:hover {
-  background-color: #0097a7;
+.duration-readout div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.duration-readout .field-label {
+  font-size: 11px;
+}
+
+.duration-readout strong {
+  font-size: 14px;
+  min-width: 56px;
+}
+
+.optional {
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .log-form {
+    padding: 20px;
+  }
+
+  .times-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+}
+
+.field-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.upcoming-hint {
+  color: var(--amber);
 }

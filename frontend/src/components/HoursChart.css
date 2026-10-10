@@ -1,0 +1,165 @@
+.hours-chart {
+  position: relative; /* contains the visually-hidden table */
+  display: flex;
+  flex-direction: column;
+}
+
+.hours-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 200px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.hours-chart-plot {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  padding-left: 32px; /* room for y-axis ticks */
+}
+
+/* ---------- Grid + y-axis ---------- */
+
+.hours-chart-grid {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  bottom: 26px; /* month labels */
+  left: 32px;
+}
+
+.hours-chart-tick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.hours-chart-tick span {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+
+/* ---------- Bars ---------- */
+
+.hours-chart-bars {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  bottom: 0;
+  left: 32px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.hours-chart-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  outline: none;
+  cursor: default;
+}
+
+.hours-chart-col:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.hours-chart-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+}
+
+.hours-chart-col.active .hours-chart-track {
+  background: rgba(26, 41, 68, 0.35); /* hover band = the hit target */
+}
+
+.hours-chart-bar {
+  width: min(24px, 60%);
+  min-height: 3px;
+  border-radius: 4px 4px 0 0; /* rounded data-end, square at the baseline */
+  background: #1d9bdb; /* validated against the card surface */
+  transition: background-color var(--transition);
+}
+
+.hours-chart-col.active .hours-chart-bar {
+  background: var(--accent);
+}
+
+.hours-chart-peak {
+  position: absolute;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.hours-chart-col.active .hours-chart-peak {
+  display: none; /* the tooltip says the same thing */
+}
+
+.hours-chart-label {
+  height: 26px;
+  padding-top: 8px;
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.hours-chart-col.active .hours-chart-label {
+  color: var(--text);
+}
+
+/* ---------- Tooltip ---------- */
+
+.hours-chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hours-chart-tooltip strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.hours-chart-tooltip span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* keep edge tooltips inside the card */
+.hours-chart-col:nth-child(-n + 2) .hours-chart-tooltip {
+  left: 0;
+}
+
+.hours-chart-col:nth-last-child(-n + 2) .hours-chart-tooltip {
+  right: 0;
+}
+
+@media (max-width: 560px) {
+  .hours-chart-label {
+    font-size: 10px;
+  }
+}

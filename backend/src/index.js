@@ -1,36 +1,34 @@
+const env = require('./config/env');
 const express = require('express');
-const mongoose = require('mongoose');
-const session = require('express-session');
-const passport = require('passport');
-const bodyParser = require('body-parser');
-const connectDB = require('./config/db');
-const authRoutes = require('./routes/auth');
-const flightRoutes = require('./routes/flightRoutes'); // Ensure this is imported
-const userRoutes = require('./routes/userRoutes');
 const cors = require('cors');
-require('dotenv').config();
-require('./config/passport')(passport);
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const flightRoutes = require('./routes/flightRoutes');
+const userRoutes = require('./routes/userRoutes');
+const weatherRoutes = require('./routes/weatherRoutes');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-// Connect to MongoDB
-connectDB();
+// Hosts like Render/Railway sit behind a proxy; needed for secure cookies and rate limiting by IP.
+app.set('trust proxy', 1);
 
-// Middleware
-app.use(cors());
-app.use(bodyParser.json());
-app.use(session({
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false
-}));
-app.use(passport.initialize());
-app.use(passport.session());
+app.use(helmet());
+app.use(cors({ origin: env.clientUrls, credentials: true }));
+app.use(express.json({ limit: '2mb' })); // room for a base64 profile picture
+app.use(cookieParser());
 
-// Routes
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
-app.use('/api', flightRoutes); // Correct path prefix
-app.use('/api', userRoutes);
+app.use('/api/flights', flightRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/weather', weatherRoutes);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.use(notFound);
+app.use(errorHandler);
+
+connectDB().then(() => {
+  app.listen(env.port, () => console.log(`Server running on port ${env.port}`));
+});

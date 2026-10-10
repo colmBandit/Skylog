@@ -1,45 +1,58 @@
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const passport = require('passport');
+const HttpError = require('../utils/HttpError');
+const { AUTH_COOKIE } = require('../middleware/auth');
+const { jwtSecret, jwtExpiresIn, isProduction } = require('../config/env');
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  // Frontend and API live on different domains in production, so the cookie must be cross-site.
+  sameSite: isProduction ? 'none' : 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+const setAuthCookie = (res, user) => {
+  const token = jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: jwtExpiresIn });
+  res.cookie(AUTH_COOKIE, token, cookieOptions);
+};
 
 exports.register = async (req, res) => {
   const { firstName, lastName, username, password, email } = req.body;
-  try {
-    // Check if the email or username already exists
-    const existingUser = await User.findOne({ $or: [{ email }, { username }] });
-    if (existingUser) {
-      return res.status(400).json({ message: 'User already exists' });
-    }
 
-    const user = new User({
-      firstName,
-      lastName,
-      username,
-      password,
-      email
-    });
+  const existingUser = await User.findOne({ $or: [{ email }, { username }] });
+  if (existingUser) throw new HttpError(409, 'Username or email is already taken');
 
-    await user.save();
-    res.status(201).json({ message: 'User registered successfully' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  const user = await User.create({ firstName, lastName, username, password, email });
+  res.status(201).json({ message: 'User registered successfully', user });
+};
+
+exports.login = async (req, res) => {
+  const { username, password } = req.body;
+
+  const user = await User.findOne({ username }).select('+password');
+  // Same message for both cases so attackers can't probe which usernames exist.
+  if (!user || !(await user.matchPassword(password))) {
+    throw new HttpError(401, 'Invalid username or password');
   }
+
+  setAuthCookie(res, user);
+  res.json({ message: 'Logged in successfully', user });
 };
 
-exports.login = (req, res, next) => {
-  console.log('Login Request Body:', req.body); // Log the request body
-  passport.authenticate('local', (err, user, info) => {
-    if (err) return next(err);
-    if (!user) return res.status(400).json({ message: 'Invalid email or password' });
-    req.logIn(user, err => {
-      if (err) return next(err);
-      res.json({ message: 'Logged in successfully', user });
-    });
-  })(req, res, next);
+const clearAuthCookie = (res) => {
+  const { maxAge, ...clearOptions } = cookieOptions;
+  res.clearCookie(AUTH_COOKIE, clearOptions);
 };
+exports.clearAuthCookie = clearAuthCookie;
 
 exports.logout = (req, res) => {
-  req.logout(err => {
-    if (err) return res.status(500).json({ message: err.message });
-    res.json({ message: 'Logged out successfully' });
-  });
+  clearAuthCookie(res);
+  res.json({ message: 'Logged out successfully' });
+};
+
+exports.me = async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) throw new HttpError(401, 'You are not authenticated');
+  res.json({ user });
 };

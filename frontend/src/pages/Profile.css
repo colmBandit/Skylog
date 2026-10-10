@@ -1,132 +1,154 @@
-.profile-page {
+.profile-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.profile-column {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
 }
 
-.profile-content {
-  flex: 1;
-  padding: 20px;
-  background-color: #ffffff;
-  color: #333;
+/* ---------- Identity card ---------- */
+
+.identity-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 0;
+  overflow: hidden;
+  text-align: center;
 }
 
-.profile-card {
-  background-color: #0e1436;
-  padding: 20px;
-  border-radius: 10px;
-  color: #ffffff;
-  margin-bottom: 20px;
+.identity-banner {
+  align-self: stretch;
+  height: 88px;
+  margin: 0 -24px;
+  background:
+    radial-gradient(circle at 20% 120%, rgba(56, 189, 248, 0.45), transparent 55%),
+    radial-gradient(circle at 85% -20%, rgba(99, 102, 241, 0.45), transparent 55%), var(--surface-2);
+  border-bottom: 1px solid var(--border);
 }
 
-.profile-picture {
+.identity-avatar {
+  margin-top: -48px;
+  margin-bottom: 10px;
+}
+
+.identity-avatar .avatar {
+  box-shadow:
+    0 0 0 4px var(--surface),
+    0 0 0 5px var(--border-strong);
+}
+
+.identity-name {
+  font-size: 20px;
+}
+
+.identity-handle {
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.identity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.identity-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.identity-details dt {
+  color: var(--text-muted);
+}
+
+.identity-details dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.identity-card .alert {
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+}
+
+/* ---------- Stats + forms ---------- */
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.password-footer {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
 }
 
-.profile-picture img {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  margin-right: 20px;
-  background-color: #0097a7;
+.password-footer .alert {
+  flex: 1;
+  min-width: 220px;
 }
 
-.profile-picture input {
-  padding: 5px;
-}
-.profile-picture button{
-  background-color: #00bcd4;
-  color: #ffffff;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-top: 10px;
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.06), transparent), var(--surface);
 }
 
-.profile-info p {
-  margin: 10px 0;
+.danger-zone .card-title {
+  color: var(--danger);
 }
 
-.profile-info input {
-  width: 100%;
-  padding: 5px;
-  margin-top: 5px;
-  background-color: #2a2a2a;
-  color: #ffffff;
-  border: none;
-  border-radius: 5px;
+@media (max-width: 960px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
-.profile-actions button {
-  background-color: #00bcd4;
-  color: #ffffff;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-top: 10px;
-}
+@media (max-width: 560px) {
+  .profile-stats {
+    gap: 12px;
+  }
 
-.profile-actions button:hover {
-  background-color: #0097a7;
-}
+  .profile-stats .stat-card {
+    padding: 16px;
+  }
 
-.user-statistics, .recent-activity, .account-settings, .account-deletion {
-  background-color: #0e1436;
-  padding: 20px;
-  border-radius: 10px;
-  color: #ffffff;
-  margin-bottom: 20px;
-}
-
-.user-statistics h3, .recent-activity h3, .account-settings h3, .account-deletion h3 {
-  color: #00bcd4;
-  margin-bottom: 20px;
-}
-
-.recent-activity ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-.recent-activity ul li {
-  margin-bottom: 10px;
-}
-
-.account-settings input {
-  display: block;
-  margin-bottom: 10px;
-  padding: 8px;
-  width: calc(50% - 10px);
-  border: 1px solid #ccc;
-  border-radius: 3px;
-}
-
-.account-settings button {
-  padding: 10px 20px;
-  background-color: #00bcd4;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.account-settings button:hover {
-  background-color: #0097a7;
-}
-
-.account-deletion button {
-  padding: 10px 20px;
-  background-color: #d9534f;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.account-deletion button:hover {
-  background-color: #c9302c;
+  .profile-stats .stat-card-value {
+    font-size: 20px;
+  }
 }

@@ -1,0 +1,321 @@
+.flight-log {
+  padding: 0;
+  overflow: hidden;
+}
+
+.flight-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 0;
+}
+
+.flight-log-exports {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Toolbar ---------- */
+
+.flight-log-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search {
+  position: relative;
+  flex: 1 1 240px;
+}
+
+.search svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-subtle);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.search .input {
+  height: 38px;
+  padding-left: 36px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.segmented button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.segmented button:hover {
+  color: var(--text);
+}
+
+.segmented button.active {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.period-select .input {
+  height: 38px;
+  padding-right: 32px;
+  cursor: pointer;
+}
+
+/* ---------- Table ---------- */
+
+.table-wrap {
+  position: relative; /* contain the absolutely positioned screen-reader labels */
+  overflow-x: auto;
+}
+
+.flight-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.flight-table th {
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.flight-table th:first-child,
+.flight-table td:first-child {
+  padding-left: 24px;
+}
+
+.flight-table th:last-child,
+.flight-table td:last-child {
+  padding-right: 16px;
+}
+
+.flight-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.flight-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.flight-table tbody tr {
+  transition: background-color var(--transition);
+}
+
+.flight-table tbody tr:hover {
+  background: rgba(26, 41, 68, 0.45);
+}
+
+.flight-table tr.is-upcoming td:first-child {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+.cell-date {
+  color: var(--text-muted);
+}
+
+.cell-date .badge {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.cell-times {
+  color: var(--text-muted);
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.route-stop {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.route-stop .mono {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.route-stop small {
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+.route-arrow {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.cell-notes {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  color: var(--text-muted);
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+/* ---------- Pagination ---------- */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 12px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-page {
+  min-width: 48px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.pagination .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ---------- Empty states ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-state.compact {
+  padding: 40px 24px;
+}
+
+.empty-state.compact h3 {
+  margin-bottom: 8px;
+}
+
+.empty-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 22px;
+  transform: rotate(-45deg);
+}
+
+.empty-state h3 {
+  font-size: 17px;
+}
+
+.empty-state p {
+  max-width: 380px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1100px) {
+  .col-notes {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .col-landing {
+    display: none;
+  }
+
+  .segmented {
+    flex: 1;
+  }
+
+  .segmented button {
+    flex: 1;
+  }
+
+  .period-select {
+    flex: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .col-times {
+    display: none;
+  }
+
+  .flight-log-head,
+  .flight-log-toolbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .segmented,
+  .period-select {
+    flex-basis: 100%;
+  }
+
+  .flight-table th:first-child,
+  .flight-table td:first-child {
+    padding-left: 16px;
+  }
+}
